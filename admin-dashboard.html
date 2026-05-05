@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebStore Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: #2563eb;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #1f2937;
+            color: white;
+            min-height: calc(100vh - 60px);
+            position: fixed;
+            left: 0;
+            top: 60px;
+        }
+
+        .sidebar nav {
+            padding: 1rem;
+        }
+
+        .sidebar nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .sidebar nav a:hover, .sidebar nav a.active {
+            background: #374151;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.3s;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .form-group textarea {
+            height: 100px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .close {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #2563eb;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .stats-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stats-card h3 {
+            font-size: 2rem;
+            color: #2563eb;
+            margin-bottom: 0.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 1rem;
+        }
+
+        .tab {
+            padding: 1rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage">
+        <div class="login-container">
+            <h2>WebStore Admin</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardPage" class="hidden">
+        <header class="header">
+            <h1>WebStore Admin Dashboard</h1>
+            <div>
+                <span id="userDisplay"></span>
+                <button class="btn btn-secondary" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <div class="sidebar">
+            <nav>
+                <a href="#" onclick="showSection('dashboard')" class="active">Dashboard</a>
+                <a href="#" onclick="showSection('posts')">Posts</a>
+                <a href="#" onclick="showSection('pages')">Pages</a>
+                <a href="#" onclick="showSection('menus')">Menus</a>
+                <a href="#" onclick="showSection('theme')">Theme Settings</a>
+                <a href="#" onclick="showSection('layouts')">Theme Layouts</a>
+                <a href="#" onclick="showSection('media')">Media</a>
+                <a href="#" onclick="showSection('users')">Users</a>
+            </nav>
+        </div>
+
+        <div class="main-content">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section">
+                <h2>Dashboard</h2>
+                <div class="grid">
+                    <div class="stats-card">
+                        <h3 id="postsCount">0</h3>
+                        <p>Total Posts</p>
+                    </div>
+                    <div class="stats-card">
+                        <h3 id="pagesCount">0</h3>
+                        <p>Total Pages</p>
+                    </div>
+                    <div class="stats-card">
+                        <h3 id="menusCount">0</h3>
+                        <p>Total Menus</p>
+                    </div>
+                    <div class="stats-card">
+                        <h3 id="usersCount">0</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Posts Section -->
+            <div id="posts" class="section hidden">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2>Posts</h2>
+                        <button class="btn btn-primary" onclick="openPostModal()">Add New Post</button>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Status</th>
+                                <th>Author</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="postsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pages Section -->
+            <div id="pages" class="section hidden">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2>Pages</h2>
+                        <button class="btn btn-primary" onclick="openPageModal()">Add New Page</button>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Status</th>
+                                <th>Template</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pagesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Menus Section -->
+            <div id="menus" class="section hidden">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2>Menus</h2>
+                        <button class="btn btn-primary" onclick="openMenuModal()">Add New Menu</button>
+                    </div>
+                    <div class="tabs">
+                        <div class="tab active" onclick="showMenuTab('list')">Menu List</div>
+                        <div class="tab" onclick="showMenuTab('items')">Menu Items</div>
+                    </div>
+                    <div id="menuListTab" class="tab-content active">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Location</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="menusTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="menuItemsTab" class="tab-content">
+                        <div class="form-group">
+                            <label for="menuSelect">Select Menu:</label>
+                            <select id="menuSelect" onchange="loadMenuItems()">
+                                <option value="">Select a menu</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="openMenuItemModal()">Add Menu Item</button>
+                        <table class="table" style="margin-top: 1rem;">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>URL</th>
+                                    <th>Parent</th>
+                                    <th>Order</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="menuItemsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Theme Settings Section -->
+            <div id="theme" class="section hidden">
+                <div class="card">
+                    <h2>Theme Settings</h2>
+                    <form id="themeSettingsForm">
+                        <div id="themeSettingsFields"></div>
+                        <button type="submit" class="btn btn-primary">Save Settings</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Theme Layouts Section -->
+            <div id="layouts" class="section hidden">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2>Theme Layouts</h2>
+                        <button class="btn btn-primary" onclick="openLayoutModal()">Add New Layout</button>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Active</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="layoutsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Media Section -->
+            <div id="media" class="section hidden">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2>Media Library</h2>
+                        <button class="btn btn-primary" onclick="document.getElementById('mediaUpload').click()">Upload Media</button>
+                        <input type="file" id="mediaUpload" style="display: none;" accept="image/*" onchange="uploadMedia(event)">
+                    </div>
+                    <div class="grid" id="mediaGrid"></div>
+                </div>
+            </div>
+
+            <!-- Users Section -->
+            <div id="users" class="section hidden">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2>User Management</h2>
+                        <button class="btn btn-primary" onclick="openUserModal()">Add New User</button>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="postModalTitle">Add New Post</h2>
+            <form id="postForm">
+                <div class="form-group">
+                    <label for="postTitle">Title:</label>
+                    <input type="text" id="postTitle" name="postTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="postThumbnailFile">Upload Thumbnail Photo:</label>
+                    <input type="file" id="postThumbnailFile" name="postThumbnailFile" accept="image/*">
+                    <div id="currentThumbnailPreview" style="margin-top: 10px;"></div>
+                    <input type="hidden" id="postThumbnail" name="postThumbnail">
+                </div>
+                <div class="form-group">
+                    <label for="postExcerpt">Excerpt:</label>
+                    <input type="text" id="postExcerpt" name="postExcerpt">
+                </div>
+                <div class="form-group">
+                    <label for="postContent">Content:</label>
+                    <textarea id="postContent" name="postContent"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="postStatus">Status:</label>
+                    <select id="postStatus" name="postStatus">
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Post</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="pageModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="pageModalTitle">Add New Page</h2>
+            <form id="pageForm">
+                <div class="form-group">
+                    <label for="pageTitle">Title:</label>
+                    <input type="text" id="pageTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="pageContent">Content:</label>
+                    <textarea id="pageContent"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="pageStatus">Status:</label>
+                    <select id="pageStatus">
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="pageTemplate">Template:</label>
+                    <select id="pageTemplate">
+                        <option value="default">Default</option>
+                        <option value="full-width">Full Width</option>
+                        <option value="sidebar">Sidebar</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Page</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="menuModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="menuModalTitle">Add New Menu</h2>
+            <form id="menuForm">
+                <div class="form-group">
+                    <label for="menuName">Name:</label>
+                    <input type="text" id="menuName" required>
+                </div>
+                <div class="form-group">
+                    <label for="menuLocation">Location:</label>
+                    <select id="menuLocation">
+                        <option value="header">Header</option>
+                        <option value="footer">Footer</option>
+                        <option value="sidebar">Sidebar</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="menuDescription">Description:</label>
+                    <textarea id="menuDescription"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Menu</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="menuItemModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="menuItemModalTitle">Add Menu Item</h2>
+            <form id="menuItemForm">
+                <div class="form-group">
+                    <label for="menuItemTitle">Title:</label>
+                    <input type="text" id="menuItemTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="menuItemUrl">URL:</label>
+                    <input type="text" id="menuItemUrl" required>
+                </div>
+                <div class="form-group">
+                    <label for="menuItemParent">Parent:</label>
+                    <select id="menuItemParent">
+                        <option value="">None (Top Level)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="menuItemOrder">Order:</label>
+                    <input type="number" id="menuItemOrder" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="menuItemTarget">Target:</label>
+                    <select id="menuItemTarget">
+                        <option value="_self">Same Window</option>
+                        <option value="_blank">New Window</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Menu Item</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="layoutModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="layoutModalTitle">Add New Layout</h2>
+            <form id="layoutForm">
+                <div class="form-group">
+                    <label for="layoutName">Name:</label>
+                    <input type="text" id="layoutName" required>
+                </div>
+                <div class="form-group">
+                    <label for="layoutContent">HTML Content:</label>
+                    <textarea id="layoutContent" rows="10"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="layoutActive"> Set as Active
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Layout</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="userModalTitle">Add New User</h2>
+            <form id="userForm">
+                <div class="form-group">
+                    <label for="userUsername">Username:</label>
+                    <input type="text" id="userUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="userEmail">Email:</label>
+                    <input type="email" id="userEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="userPassword">Password:</label>
+                    <input type="password" id="userPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="userRole">Role:</label>
+                    <select id="userRole">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Save User</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let authToken = localStorage.getItem('adminToken');
+        let currentEditId = null;
+
+        // Check if user is logged in
+        if (authToken) {
+            showDashboard();
+        }
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: formData.get('username'),
+                        password: formData.get('password')
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    authToken = data.token;
+                    localStorage.setItem('adminToken', authToken);
+                    showDashboard();
+                } else {
+                    const error = await response.json();
+                    alert(error.error || 'Login failed');
+                }
+            } catch (error) {
+                alert('Login failed: ' + error.message);
+            }
+        });
+
+        function showDashboard() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('dashboardPage').classList.remove('hidden');
+            loadUserInfo();
+            loadDashboardStats();
+        }
+
+        function logout() {
+            localStorage.removeItem('adminToken');
+            authToken = null;
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('dashboardPage').classList.add('hidden');
+        }
+
+        async function loadUserInfo() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (response.ok) {
+                    const user = await response.json();
+                    document.getElementById('userDisplay').textContent = `Welcome, ${user.username}`;
+                }
+            } catch (error) {
+                console.error('Error loading user info:', error);
+            }
+        }
+
+        async function loadDashboardStats() {
+            try {
+                const [postsRes, pagesRes, menusRes, usersRes] = await Promise.all([
+                    fetch(`${API_BASE}/posts`, { headers: { 'Authorization': `Bearer ${authToken}` } }),
+                    fetch(`${API_BASE}/pages`, { headers: { 'Authorization': `Bearer ${authToken}` } }),
+                    fetch(`${API_BASE}/menus`, { headers: { 'Authorization': `Bearer ${authToken}` } }),
+                    fetch(`${API_BASE}/users`, { headers: { 'Authorization': `Bearer ${authToken}` } })
+                ]);
+
+                if (postsRes.ok) {
+                    const posts = await postsRes.json();
+                    document.getElementById('postsCount').textContent = posts.length;
+                }
+
+                if (pagesRes.ok) {
+                    const pages = await pagesRes.json();
+                    document.getElementById('pagesCount').textContent = pages.length;
+                }
+
+                if (menusRes.ok) {
+                    const menus = await menusRes.json();
+                    document.getElementById('menusCount').textContent = menus.length;
+                }
+
+                if (usersRes.ok) {
+                    const users = await usersRes.json();
+                    document.getElementById('usersCount').textContent = users.length;
+                }
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+            }
+        }
+
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // Remove active class from all nav links
+            document.querySelectorAll('.sidebar nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionName).classList.remove('hidden');
+
+            // Add active class to clicked link
+            event.target.classList.add('active');
+
+            // Load section data
+            switch(sectionName) {
+                case 'posts':
+                    loadPosts();
+                    break;
+                case 'pages':
+                    loadPages();
+                    break;
+                case 'menus':
+                    loadMenus();
+                    break;
+                case 'theme':
+                    loadThemeSettings();
+                    break;
+                case 'layouts':
+                    loadLayouts();
+                    break;
+                case 'media':
+                    loadMedia();
+                    break;
+                case 'users':
+                    loadUsers();
+                    break;
+            }
+        }
+
+        // Posts Management
+        async function loadPosts() {
+            try {
+                const response = await fetch(`${API_BASE}/posts`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const posts = await response.json();
+                    const tbody = document.getElementById('postsTableBody');
+                    tbody.innerHTML = posts.map(post => `
+                        <tr>
+                            <td>${post.title}</td>
+                            <td><span class="btn btn-secondary">${post.status}</span></td>
+                            <td>${post.author || 'Unknown'}</td>
+                            <td>${new Date(post.created_at).toLocaleDateString()}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="editPost(${post.id})">Edit</button>
+                                <button class="btn btn-danger" onclick="deletePost(${post.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading posts:', error);
+            }
+        }
+
+        function openPostModal(postId = null) {
+            currentEditId = postId;
+            const modal = document.getElementById('postModal');
+            const title = document.getElementById('postModalTitle');
+            
+            if (postId) {
+                title.textContent = 'Edit Post';
+                // Load post data
+                fetch(`${API_BASE}/posts/${postId}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                }).then(response => response.json())
+                .then(post => {
+                    document.getElementById('postTitle').value = post.title;
+                    document.getElementById('postThumbnail').value = post.thumbnail || '';
+                    const preview = document.getElementById('currentThumbnailPreview');
+                    preview.innerHTML = post.thumbnail ? `<img src="${post.thumbnail}" style="max-width: 100px; max-height: 100px; border-radius: 4px;" />` : '';
+                    document.getElementById('postExcerpt').value = post.excerpt || '';
+                    document.getElementById('postContent').value = post.content || '';
+                    document.getElementById('postStatus').value = post.status;
+                });
+            } else {
+                title.textContent = 'Add New Post';
+                document.getElementById('postForm').reset();
+                document.getElementById('postThumbnail').value = '';
+                document.getElementById('currentThumbnailPreview').innerHTML = '';
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        function editPost(id) {
+            openPostModal(id);
+        }
+
+        async function deletePost(id) {
+            if (confirm('Are you sure you want to delete this post?')) {
+                try {
+                    const response = await fetch(`${API_BASE}/posts/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${authToken}` }
+                    });
+
+                    if (response.ok) {
+                        loadPosts();
+                    } else {
+                        alert('Error deleting post');
+                    }
+                } catch (error) {
+                    alert('Error deleting post: ' + error.message);
+                }
+            }
+        }
+
+        document.getElementById('postForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn.textContent;
+            submitBtn.textContent = 'Uploading...';
+            submitBtn.disabled = true;
+
+            try {
+                let thumbnailUrl = formData.get('postThumbnail');
+                const fileInput = document.getElementById('postThumbnailFile');
+                if (fileInput.files.length > 0) {
+                    const uploadData = new FormData();
+                    uploadData.append('file', fileInput.files[0]);
+                    const uploadRes = await fetch(`${API_BASE}/media`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${authToken}` },
+                        body: uploadData
+                    });
+                    if (uploadRes.ok) {
+                        const uploadedMedia = await uploadRes.json();
+                        thumbnailUrl = uploadedMedia.url;
+                    } else {
+                        throw new Error('Image upload failed');
+                    }
+                }
+
+                const postData = {
+                    title: formData.get('postTitle'),
+                    thumbnail: thumbnailUrl,
+                    excerpt: formData.get('postExcerpt'),
+                    content: formData.get('postContent'),
+                    status: formData.get('postStatus')
+                };
+
+                const url = currentEditId ? `${API_BASE}/posts/${currentEditId}` : `${API_BASE}/posts`;
+                const method = currentEditId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(postData)
+                });
+
+                if (response.ok) {
+                    document.getElementById('postModal').style.display = 'none';
+                    loadPosts();
+                } else {
+                    alert('Error saving post');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                submitBtn.textContent = originalBtnText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Pages Management (similar structure to posts)
+        async function loadPages() {
+            try {
+                const response = await fetch(`${API_BASE}/pages`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const pages = await response.json();
+                    const tbody = document.getElementById('pagesTableBody');
+                    tbody.innerHTML = pages.map(page => `
+                        <tr>
+                            <td>${page.title}</td>
+                            <td><span class="btn btn-secondary">${page.status}</span></td>
+                            <td>${page.template}</td>
+                            <td>${new Date(page.created_at).toLocaleDateString()}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="editPage(${page.id})">Edit</button>
+                                <button class="btn btn-danger" onclick="deletePage(${page.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading pages:', error);
+            }
+        }
+
+        function openPageModal(pageId = null) {
+            currentEditId = pageId;
+            const modal = document.getElementById('pageModal');
+            const title = document.getElementById('pageModalTitle');
+            
+            if (pageId) {
+                title.textContent = 'Edit Page';
+                // Load page data
+                fetch(`${API_BASE}/pages/${pageId}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                }).then(response => response.json())
+                .then(page => {
+                    document.getElementById('pageTitle').value = page.title;
+                    document.getElementById('pageContent').value = page.content || '';
+                    document.getElementById('pageStatus').value = page.status;
+                    document.getElementById('pageTemplate').value = page.template;
+                });
+            } else {
+                title.textContent = 'Add New Page';
+                document.getElementById('pageForm').reset();
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        function editPage(id) {
+            openPageModal(id);
+        }
+
+        async function deletePage(id) {
+            if (confirm('Are you sure you want to delete this page?')) {
+                try {
+                    const response = await fetch(`${API_BASE}/pages/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${authToken}` }
+                    });
+
+                    if (response.ok) {
+                        loadPages();
+                    } else {
+                        alert('Error deleting page');
+                    }
+                } catch (error) {
+                    alert('Error deleting page: ' + error.message);
+                }
+            }
+        }
+
+        document.getElementById('pageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            const pageData = {
+                title: formData.get('pageTitle'),
+                content: formData.get('pageContent'),
+                status: formData.get('pageStatus'),
+                template: formData.get('pageTemplate')
+            };
+
+            try {
+                const url = currentEditId ? `${API_BASE}/pages/${currentEditId}` : `${API_BASE}/pages`;
+                const method = currentEditId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(pageData)
+                });
+
+                if (response.ok) {
+                    document.getElementById('pageModal').style.display = 'none';
+                    loadPages();
+                } else {
+                    alert('Error saving page');
+                }
+            } catch (error) {
+                alert('Error saving page: ' + error.message);
+            }
+        });
+
+        // Menus Management
+        async function loadMenus() {
+            try {
+                const response = await fetch(`${API_BASE}/menus`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const menus = await response.json();
+                    const tbody = document.getElementById('menusTableBody');
+                    tbody.innerHTML = menus.map(menu => `
+                        <tr>
+                            <td>${menu.name}</td>
+                            <td>${menu.location}</td>
+                            <td>${menu.description || '-'}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="editMenu(${menu.id})">Edit</button>
+                                <button class="btn btn-danger" onclick="deleteMenu(${menu.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `).join('');
+
+                    // Update menu select
+                    const select = document.getElementById('menuSelect');
+                    select.innerHTML = '<option value="">Select a menu</option>' + 
+                        menus.map(menu => `<option value="${menu.id}">${menu.name}</option>`).join('');
+                }
+            } catch (error) {
+                console.error('Error loading menus:', error);
+            }
+        }
+
+        function showMenuTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+        }
+
+        function openMenuModal(menuId = null) {
+            currentEditId = menuId;
+            const modal = document.getElementById('menuModal');
+            const title = document.getElementById('menuModalTitle');
+            
+            if (menuId) {
+                title.textContent = 'Edit Menu';
+                // Load menu data
+                fetch(`${API_BASE}/menus/${menuId}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                }).then(response => response.json())
+                .then(menu => {
+                    document.getElementById('menuName').value = menu.name;
+                    document.getElementById('menuLocation').value = menu.location;
+                    document.getElementById('menuDescription').value = menu.description || '';
+                });
+            } else {
+                title.textContent = 'Add New Menu';
+                document.getElementById('menuForm').reset();
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        // Theme Settings
+        async function loadThemeSettings() {
+            try {
+                const response = await fetch(`${API_BASE}/theme-settings`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const settings = await response.json();
+                    const fieldsContainer = document.getElementById('themeSettingsFields');
+                    
+                    fieldsContainer.innerHTML = settings.map(setting => {
+                        let fieldHtml = `<div class="form-group">`;
+                        fieldHtml += `<label for="setting_${setting.key}">${setting.description}:</label>`;
+                        
+                        if (setting.type === 'textarea') {
+                            fieldHtml += `<textarea id="setting_${setting.key}">${setting.value || ''}</textarea>`;
+                        } else if (setting.type === 'color') {
+                            fieldHtml += `<input type="color" id="setting_${setting.key}" value="${setting.value || '#000000'}">`;
+                        } else if (setting.type === 'image') {
+                            fieldHtml += `<input type="text" id="setting_${setting.key}" value="${setting.value || ''}" placeholder="Image URL">`;
+                        } else {
+                            fieldHtml += `<input type="text" id="setting_${setting.key}" value="${setting.value || ''}">`;
+                        }
+                        
+                        fieldHtml += `</div>`;
+                        return fieldHtml;
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Error loading theme settings:', error);
+            }
+        }
+
+        document.getElementById('themeSettingsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const settings = {};
+            document.querySelectorAll('[id^="setting_"]').forEach(input => {
+                const key = input.id.replace('setting_', '');
+                settings[key] = input.value;
+            });
+
+            try {
+                const response = await fetch(`${API_BASE}/theme-settings`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(settings)
+                });
+
+                if (response.ok) {
+                    alert('Theme settings saved successfully!');
+                } else {
+                    alert('Error saving theme settings');
+                }
+            } catch (error) {
+                alert('Error saving theme settings: ' + error.message);
+            }
+        });
+
+        // Users Management
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/users`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const users = await response.json();
+                    const tbody = document.getElementById('usersTableBody');
+                    tbody.innerHTML = users.map(user => `
+                        <tr>
+                            <td>${user.username}</td>
+                            <td>${user.email}</td>
+                            <td><span class="btn btn-secondary">${user.role}</span></td>
+                            <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="editUser(${user.id})">Edit</button>
+                                <button class="btn btn-danger" onclick="deleteUser(${user.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        function openUserModal(userId = null) {
+            currentEditId = userId;
+            const modal = document.getElementById('userModal');
+            const title = document.getElementById('userModalTitle');
+            
+            if (userId) {
+                title.textContent = 'Edit User';
+                // Load user data
+                fetch(`${API_BASE}/users/${userId}`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                }).then(response => response.json())
+                .then(user => {
+                    document.getElementById('userUsername').value = user.username;
+                    document.getElementById('userEmail').value = user.email;
+                    document.getElementById('userRole').value = user.role;
+                    document.getElementById('userPassword').value = ''; // Don't populate password
+                });
+            } else {
+                title.textContent = 'Add New User';
+                document.getElementById('userForm').reset();
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        function editUser(id) {
+            openUserModal(id);
+        }
+
+        async function deleteUser(id) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                try {
+                    const response = await fetch(`${API_BASE}/users/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${authToken}` }
+                    });
+
+                    if (response.ok) {
+                        loadUsers();
+                    } else {
+                        alert('Error deleting user');
+                    }
+                } catch (error) {
+                    alert('Error deleting user: ' + error.message);
+                }
+            }
+        }
+
+        document.getElementById('userForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            
+            const userData = {
+                username: formData.get('userUsername'),
+                email: formData.get('userEmail'),
+                role: formData.get('userRole')
+            };
+
+            if (formData.get('userPassword')) {
+                userData.password = formData.get('userPassword');
+            }
+
+            try {
+                const url = currentEditId ? `${API_BASE}/users/${currentEditId}` : `${API_BASE}/users`;
+                const method = currentEditId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                if (response.ok) {
+                    document.getElementById('userModal').style.display = 'none';
+                    loadUsers();
+                } else {
+                    alert('Error saving user');
+                }
+            } catch (error) {
+                alert('Error saving user: ' + error.message);
+            }
+        });
+
+        // Modal close handlers
+        document.querySelectorAll('.close').forEach(closeBtn => {
+            closeBtn.addEventListener('click', function() {
+                this.closest('.modal').style.display = 'none';
+            });
+        });
+
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
